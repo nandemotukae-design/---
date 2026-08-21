@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>スマホの練習ひろば</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f0f8ff;
+            color: #333;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            touch-action: manipulation;
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #2c3e50;
+            margin: 10px 0 5px 0;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 25px;
+        }
+
+        /* メニュー画面 */
+        #menu-screen {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 360px;
+        }
+
+        .menu-btn {
+            background-color: #ffffff;
+            border: 3px solid #3498db;
+            border-radius: 20px;
+            padding: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 15px;
+            transition: transform 0.1s;
+        }
+
+        .menu-btn span {
+            font-size: 35px;
+        }
+
+        .menu-btn:active {
+            transform: scale(0.97);
+            background-color: #ebf5fb;
+        }
+
+        /* 各アプリのコンテナ画面 */
+        .app-screen {
+            display: none;
+            width: 100%;
+            max-width: 380px;
+            flex-direction: column;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        .back-btn {
+            align-self: flex-start;
+            background-color: #95a5a6;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 8px 15px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        /* 共通のゲーム内要素 */
+        .message-box {
+            font-size: 18px;
+            font-weight: bold;
+            color: #e67e22;
+            min-height: 40px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 1. 神経衰弱用スタイル */
+        .memory-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        .memory-card {
+            aspect-ratio: 1;
+            background-color: #3498db;
+            border-radius: 12px;
+            font-size: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+        }
+        .memory-card.flipped { background-color: #fff; border: 2px solid #3498db; }
+        .memory-card.matched { background-color: #2ecc71; opacity: 0.7; }
+
+        /* 2. スワイプ用スタイル */
+        .swipe-card-box {
+            width: 100%;
+            height: 240px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        .swipe-card {
+            width: 220px;
+            height: 220px;
+            background-color: #fff;
+            border: 4px solid #e74c3c;
+            border-radius: 20px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            user-select: none;
+            touch-action: none;
+        }
+        .swipe-btns {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            gap: 10px;
+        }
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+        .btn-l { background-color: #e74c3c; }
+        .btn-r { background-color: #2ecc71; }
+
+        /* 3. ピンチ用スタイル */
+        .pinch-stage {
+            width: 100%;
+            height: 260px;
+            background-color: #fff;
+            border: 3px dashed #bdc3c7;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin-bottom: 10px;
+            overflow: hidden;
+            touch-action: none;
+        }
+        .pinch-target {
+            font-size: 70px;
+            user-select: none;
+            transition: transform 0.1s ease-out;
+        }
+        .guide-text {
+            font-size: 14px;
+            color: #7f8c8d;
+            background: #fff;
+            padding: 8px;
+            border-radius: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            text-align: left;
+            margin-bottom: 10px;
+        }
+
+        .primary-btn {
+            font-size: 18px;
+            font-weight: bold;
+            padding: 12px 30px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- メニュー画面 -->
+    <div id="menu-screen">
+        <h1>スマホ練習ひろば</h1>
+        <div class="subtitle">やりたい練習を選んでタッチしてね</div>
+
+        <button class="menu-btn" onclick="switchApp('memory')">
+            <span>🎴</span>
+            <div>
+                <div style="font-size:18px;">神経衰弱ゲーム</div>
+                <div style="font-size:13px; color:#7f8c8d;">【タップの練習】</div>
+            </div>
+        </button>
+
+        <button class="menu-btn" onclick="switchApp('swipe')">
+            <span>↔️</span>
+            <div>
+                <div style="font-size:18px;">仕分けスワイプ</div>
+                <div style="font-size:13px; color:#7f8c8d;">【スワイプの練習】</div>
+            </div>
+        </button>
+
+        <button class="menu-btn" onclick="switchApp('pinch')">
+            <span>🔍</span>
+            <div>
+                <div style="font-size:18px;">拡大・縮小めがね</div>
+                <div style="font-size:13px; color:#7f8c8d;">【ピンチイン・アウト】</div>
+            </div>
+        </button>
+    </div>
+
+    <!-- 1. 神経衰弱アプリ画面 -->
+    <div id="app-memory" class="app-screen">
+        <button class="back-btn" onclick="returnToMenu()">⬅️ メニューに戻る</button>
+        <h2 style="font-size:20px; margin:5px 0;">どうぶつ神経衰弱</h2>
+        <div class="message-box" id="mem-msg">同じ動物を2つ見つけてね！</div>
+        <div class="memory-board" id="mem-board"></div>
+        <button class="primary-btn" onclick="startMemory()">はじめからやり直す</button>
+    </div>
+
+    <!-- 2. スワイプアプリ画面 -->
+    <div id="app-swipe" class="app-screen">
+        <button class="back-btn" onclick="returnToMenu()">⬅️ メニューに戻る</button>
+        <h2 style="font-size:20px; margin:5px 0;">スワイプ仕分け練習</h2>
+        <div id="sw-progress" style="font-size:14px; color:#7f8c8d;"></div>
+        <div class="message-box" id="sw-msg"></div>
+        <div class="swipe-card-box" id="sw-container"></div>
+        <div class="swipe-btns">
+            <button class="action-btn btn-l" onclick="handleSwipeBtn('left')">⬅️ ひだり</button>
+            <button class="action-btn btn-r" onclick="handleSwipeBtn('right')">みぎ ➡️</button>
+        </div>
+    </div>
+
+    <!-- 3. ピンチアプリ画面 -->
+    <div id="app-pinch" class="app-screen">
+        <button class="back-btn" onclick="returnToMenu()">⬅️ メニューに戻る</button>
+        <h2 style="font-size:20px; margin:5px 0;">ピンチ操作の練習</h2>
+        <div class="message-box" id="pinch-msg" style="font-size:16px;">画面を2本指で「ぐーっと広げて」大きくしてね！</div>
+        <div class="pinch-stage" id="pinch-stage">
+            <div class="pinch-target" id="pinch-target">🌸</div>
+        </div>
+        <div class="guide-text">
+            💡 <b>やりかた：</b><br>
+            ・大きくする：2本指でつまんで<b>広げる</b><br>
+            ・小さくする：2本指で<b>縮める</b>
+        </div>
+        <button class="primary-btn" onclick="resetPinch()">はじめからやり直す</button>
+    </div>
+
+    <script>
+        // 画面切り替え共通関数
+        function switchApp(appName) {
+            document.getElementById('menu-screen').style.display = 'none';
+            document.querySelectorAll('.app-screen').forEach(el => el.style.display = 'none');
+            document.getElementById('app-' + appName).style.display = 'flex';
+
+            if (appName === 'memory') startMemory();
+            if (appName === 'swipe') startSwipe();
+            if (appName === 'pinch') resetPinch();
+        }
+
+        function returnToMenu() {
+            document.querySelectorAll('.app-screen').forEach(el => el.style.display = 'none');
+            document.getElementById('menu-screen').style.display = 'flex';
+        }
+
+        // --- 1. 神経衰弱のロジック ---
+        const animals = ['🐶', '🐱', '🐰', '🐻', '🐼', '🦊'];
+        let memFlipped = [], memMatched = 0, memLocked = false;
+
+        function startMemory() {
+            const board = document.getElementById('mem-board');
+            const msg = document.getElementById('mem-msg');
+            board.innerHTML = '';
+            msg.textContent = '同じ動物を2つ見つけてね！';
+            memFlipped = [];
+            memMatched = 0;
+            memLocked = false;
+
+            let deck = [...animals, ...animals].sort(() => Math.random() - 0.5);
+            deck.forEach(animal => {
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                card.textContent = '❓';
+                card.dataset.animal = animal;
+                card.onclick = function() {
+                    if (memLocked || this.classList.contains('flipped') || this.classList.contains('matched')) return;
+                    this.textContent = this.dataset.animal;
+                    this.classList.add('flipped');
+                    memFlipped.push(this);
+
+                    if (memFlipped.length === 2) {
+                        const [c1, c2] = memFlipped;
+                        if (c1.dataset.animal === c2.dataset.animal) {
+                            c1.classList.add('matched');
+                            c2.classList.add('matched');
+                            memMatched += 2;
+                            memFlipped = [];
+                            msg.textContent = memMatched === 12 ? '🎉 クリアおめでとう！ 🎉' : '正解！揃いました！';
+                        } else {
+                            memLocked = true;
+                            msg.textContent = 'もう一度！';
+                            setTimeout(() => {
+                                c1.textContent = '❓'; c2.textContent = '❓';
+                                c1.classList.remove('flipped'); c2.classList.remove('flipped');
+                                memFlipped = [];
+                                memLocked = false;
+                                msg.textContent = '同じ動物を2つ見つけてね！';
+                            }, 1000);
+                        }
+                    }
+                };
+                board.appendChild(card);
+            });
+        }
+
+        // --- 2. スワイプのロジック ---
+        const swQuestions = [
+            { name: 'りんご', icon: '🍎', target: 'left', hint: '左へスワイプしよう！' },
+            { name: 'みかん', icon: '🍊', target: 'right', hint: '右へスワイプしよう！' },
+            { name: 'りんご', icon: '🍎', target: 'left', hint: '左へスワイプしよう！' },
+            { name: 'みかん', icon: '🍊', target: 'right', hint: '右へスワイプしよう！' },
+            { name: 'りんご', icon: '🍎', target: 'left', hint: '左へスワイプしよう！' },
+            { name: 'みかん', icon: '🍊', target: 'right', hint: '右へスワイプしよう！' }
+        ];
+        let swIndex = 0;
+
+        function startSwipe() {
+            swIndex = 0;
+            showSwipeCard();
+        }
+
+        function showSwipeCard() {
+            const container = document.getElementById('sw-container');
+            const msg = document.getElementById('sw-msg');
+            const prog = document.getElementById('sw-progress');
+
+            if (swIndex >= swQuestions.length) {
+                prog.textContent = '';
+                msg.textContent = '🎉 全問クリア！お疲れ様でした！ 🎉';
+                container.innerHTML = '<button class="primary-btn" onclick="startSwipe()">もう一度遊ぶ</button>';
+                return;
+            }
+
+            const q = swQuestions[swIndex];
+            prog.textContent = `もんだい ${swIndex + 1} / ${swQuestions.length}`;
+            msg.textContent = q.hint;
+            container.innerHTML = '';
+
+            const card = document.createElement('div');
+            card.className = 'swipe-card';
+            card.innerHTML = `<div style="font-size:70px;">${q.icon}</div><div style="font-size:20px; font-weight:bold; margin-top:10px;">${q.name}</div>`;
+
+            let startX = 0, currX = 0, dragging = false;
+            card.ontouchstart = e => { startX = e.touches[0].clientX; dragging = true; };
+            card.ontouchmove = e => {
+                if (!dragging) return;
+                currX = e.touches[0].clientX;
+                let diff = currX - startX;
+                card.style.transform = `translateX(${diff}px) rotate(${diff * 0.05}deg)`;
+            };
+            card.ontouchend = () => {
+                if (!dragging) return;
+                dragging = false;
+                let diff = currX - startX;
+                if (diff > 40) evaluateSwipe('right');
+                else if (diff < -40) evaluateSwipe('left');
+                else card.style.transform = 'translateX(0px)';
+            };
+
+            container.appendChild(card);
+        }
+
+        function evaluateSwipe(dir) {
+            const q = swQuestions[swIndex];
+            const msg = document.getElementById('sw-msg');
+            if (dir === q.target) {
+                msg.textContent = '✨ 正解です！';
+                swIndex++;
+                setTimeout(showSwipeCard, 400);
+            } else {
+                msg.textContent = '❌ ちがうよ！';
+                showSwipeCard();
+            }
+        }
+
+        function handleSwipeBtn(dir) { evaluateSwipe(dir); }
+
+        // --- 3. ピンチのロジック ---
+        let pScale = 1.0, pDist = 0, pMode = 'zoomOut';
+        const targetEl = document.getElementById('pinch-target');
+        const pMsg = document.getElementById('pinch-msg');
+
+        function resetPinch() {
+            pScale = 1.0;
+            targetEl.style.transform = `scale(${pScale})`;
+            pMode = 'zoomOut';
+            targetEl.textContent = '🌸';
+            pMsg.textContent = '画面を2本指で「ぐーっと広げて」大きくしてね！';
+        }
+
+        const stageEl = document.getElementById('pinch-stage');
+        stageEl.ontouchstart = e => {
+            if (e.touches.length === 2) pDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        };
+        stageEl.ontouchmove = e => {
+            if (e.touches.length === 2) {
+                let d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+                let newS = pScale * (d / pDist);
+                if (newS < 0.4) newS = 0.4;
+                if (newS > 3.0) newS = 3.0;
+                targetEl.style.transform = `scale(${newS})`;
+
+                if (pMode === 'zoomOut' && newS >= 2.0) {
+                    pMsg.textContent = '✨ すごい！次はつまんで「小さく」してね！';
+                    targetEl.textContent = '🌻';
+                    pMode = 'zoomIn';
+                    pScale = newS;
+                } else if (pMode === 'zoomIn' && newS <= 0.7) {
+                    pMsg.textContent = '🎉 クリアおめでとうございます！ 🎉';
+                    targetEl.textContent = '🌟';
+                    pMode = 'complete';
+                }
+            }
+        };
+    </script>
+</body>
+</html>
